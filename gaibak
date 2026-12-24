@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>鲨鱼记账 - الجزء الأول (تسجيل سريع)</title>
+  <style>
+    :root {
+      --primary: #ff9f1c;
+      --primary-dark: #e68a00;
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --expense: #ef4444;
+      --income: #10b981;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border-radius: 24px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    /* ترويسة التطبيق وملخص الشهر */
+    .header {
+      background: linear-gradient(135deg, var(--primary), #ffb703);
+      color: #fff;
+      padding: 20px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 12px;
+      border-radius: 16px;
+    }
+
+    .summary-item span {
+      display: block;
+      font-size: 0.78rem;
+      opacity: 0.92;
+      margin-bottom: 4px;
+    }
+
+    .summary-item strong {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    /* نموذج التسجيل السريع */
+    .quick-add {
+      padding: 18px;
+    }
+
+    .type-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .type-btn {
+      border: none;
+      background: transparent;
+      padding: 9px;
+      border-radius: 9px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--muted);
+      transition: 0.2s;
+    }
+
+    .type-btn.active.expense {
+      background: var(--card);
+      color: var(--expense);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .type-btn.active.income {
+      background: var(--card);
+      color: var(--income);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .amount-box {
+      display: flex;
+      align-items: center;
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+
+    .currency {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-left: 8px;
+    }
+
+    .amount-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--text);
+      background: transparent;
+    }
+
+    .categories {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .cat-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 12px;
+      padding: 10px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.82rem;
+      transition: 0.15s;
+    }
+
+    .cat-btn .icon {
+      font-size: 1.25rem;
+    }
+
+    .cat-btn.selected {
+      border-color: var(--primary);
+      background: #fff8eb;
+      font-weight: 700;
+    }
+
+    .note-input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    .note-input:focus {
+      border-color: var(--primary);
+    }
+
+    .submit-btn {
+      width: 100%;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 800;
+      padding: 13px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .submit-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    /* قائمة أحدث العمليات */
+    .recent-section {
+      border-top: 1px solid var(--border);
+      padding: 14px 18px 20px;
+    }
+
+    .recent-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .tx-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+    }
+
+    .tx-meta small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.76rem;
+    }
+
+    .tx-amount.expense {
+      color: var(--expense);
+      font-weight: 700;
+    }
+
+    .tx-amount.income {
+      color: var(--income);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- الجزء الأول: الترويسة وملخص الشهر -->
+    <header class="header">
+      <div class="top-bar">
+        <div class="brand">
+          <span>🦈</span>
+          <span>鲨鱼记账</span>
+        </div>
+        <div class="badge" id="currentMonth">دفتر اليومية</div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <span>المصروفات</span>
+          <strong id="totalExpense">0.00</strong>
+        </div>
+        <div class="summary-item">
+          <span>الدخل</span>
+          <strong id="totalIncome">0.00</strong>
+        </div>
+        <div class="summary-item">
+          <span>الصافي</span>
+          <strong id="netBalance">0.00</strong>
+        </div>
+      </div>
+    </header>
+
+    <!-- الجزء الأول (المتابعة): التسجيل السريع -->
+    <section class="quick-add">
+      <div class="type-switch">
+        <button type="button" class="type-btn active expense" data-type="expense">مصروف</button>
+        <button type="button" class="type-btn income" data-type="income">دخل</button>
+      </div>
+
+      <div class="amount-box">
+        <span class="currency">¥</span>
+        <input type="number" id="amountInput" class="amount-input" placeholder="0.00" step="0.01" min="0" />
+      </div>
+
+      <div class="categories" id="categoriesGrid"></div>
+
+      <input type="text" id="noteInput" class="note-input" placeholder="ملاحظة سريعة (اختياري)..." />
+
+      <button type="button" id="saveBtn" class="submit-btn">حفظ العملية</button>
+    </section>
+
+    <!-- معاينة سريعة لآخر العمليات -->
+    <section class="recent-section">
+      <div class="recent-title">آخر العمليات المسجلة</div>
+      <ul class="tx-list" id="txList"></ul>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "shark_bookkeeping_part1_v1";
+
+    const CATEGORIES = {
+      expense: [
+        { id: "food", name: "طعام", icon: "🍜" },
+        { id: "transport", name: "مواصلات", icon: "🚇" },
+        { id: "shopping", name: "تسوق", icon: "🛍️" },
+        { id: "daily", name: "يومي", icon: "🧻" }
+      ],
+      income: [
+        { id: "salary", name: "راتب", icon: "💼" },
+        { id: "bonus", name: "مكافأة", icon: "🎁" },
+        { id: "invest", name: "عائد", icon: "📈" },
+        { id: "other", name: "أخرى", icon: "💰" }
+      ]
+    };
+
+    let state = {
+      type: "expense",
+      category: "food",
+      transactions: []
+    };
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved && Array.isArray(saved.transactions)) {
+          state.transactions = saved.transactions;
+        }
+      } catch (_) {}
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ transactions: state.transactions }));
+    }
+
+    function renderCategories() {
+      const grid = document.getElementById("categoriesGrid");
+      const list = CATEGORIES[state.type];
+      if (!list.some((c) => c.id === state.category)) {
+        state.category = list[0].id;
+      }
+
+      grid.innerHTML = list
+        .map(
+          (cat) => `
+          <button type="button" class="cat-btn ${cat.id === state.category ? "selected" : ""}" data-cat="${cat.id}">
+            <span class="icon">${cat.icon}</span>
+            <span>${cat.name}</span>
+          </button>
+        `
+        )
+        .join("");
+
+      grid.querySelectorAll(".cat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.category = btn.dataset.cat;
+          renderCategories();
+        });
+      });
+    }
+
+    function renderUI() {
+      const expenseSum = state.transactions
+        .filter((t) => t.type === "expense")
+        .reduce((acc, t) => acc + t.amount, 0);
+
+      const incomeSum = state.transactions
+        .filter((t) => t.type === "income")
+        .reduce((acc, t) => acc + t.amount, 0);
+
+      const net = incomeSum - expenseSum;
+
+      document.getElementById("totalExpense").textContent = expenseSum.toFixed(2);
+      document.getElementById("totalIncome").textContent = incomeSum.toFixed(2);
+      document.getElementById("netBalance").textContent = net.toFixed(2);
+
+      const txList = document.getElementById("txList");
+      if (!state.transactions.length) {
+        txList.innerHTML = `<li class="tx-item"><span class="tx-meta">لا توجد عمليات بعد — أضف أول عملية بالأعلى.</span></li>`;
+        return;
+      }
+
+      txList.innerHTML = state.transactions
+        .slice(0, 8)
+        .map((t) => {
+          const catList = CATEGORIES[t.type] || [];
+          const catObj = catList.find((c) => c.id === t.category) || { icon: "•", name: t.category };
+          const sign = t.type === "expense" ? "-" : "+";
+          return `
+            <li class="tx-item">
+              <div class="tx-meta">
+                <strong>${catObj.icon} ${catObj.name}</strong>
+                <small>${t.note || t.date}</small>
+              </div>
+              <span class="tx-amount ${t.type}">${sign}${t.amount.toFixed(2)}</span>
+            </li>
+          `;
+        })
+        .join("");
+    }
+
+    document.querySelectorAll(".type-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".type-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.type = btn.dataset.type;
+        renderCategories();
+      });
+    });
+
+    document.getElementById("saveBtn").addEventListener("click", () => {
+      const amountEl = document.getElementById("amountInput");
+      const noteEl = document.getElementById("noteInput");
+      const amount = parseFloat(amountEl.value);
+
+      if (isNaN(amount) || amount <= 0) {
+        amountEl.focus();
+        return;
+      }
+
+      const tx = {
+        id: Date.now(),
+        type: state.type,
+        category: state.category,
+        amount,
+        note: noteEl.value.trim(),
+        date: new Date().toLocaleDateString("ar-EG", { day: "numeric", month: "short" })
+      };
+
+      state.transactions.unshift(tx);
+      saveState();
+      renderUI();
+
+      amountEl.value = "";
+      noteEl.value = "";
+      amountEl.focus();
+    });
+
+    const now = new Date();
+    document.getElementById("currentMonth").textContent = now.toLocaleDateString("ar-EG", {
+      month: "long",
+      year: "numeric"
+    });
+
+    loadState();
+    renderCategories();
+    renderUI();
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>鲨鱼记账 - الجزء الأول والثاني</title>
+  <style>
+    :root {
+      --primary: #ff9f1c;
+      --primary-dark: #e68a00;
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --expense: #ef4444;
+      --income: #10b981;
+      --warn: #f59e0b;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border-radius: 24px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    /* الجزء الأول: الترويسة وملخص الشهر */
+    .header {
+      background: linear-gradient(135deg, var(--primary), #ffb703);
+      color: #fff;
+      padding: 20px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 12px;
+      border-radius: 16px;
+    }
+
+    .summary-item span {
+      display: block;
+      font-size: 0.78rem;
+      opacity: 0.92;
+      margin-bottom: 4px;
+    }
+
+    .summary-item strong {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    /* الجزء الأول: التسجيل السريع */
+    .quick-add {
+      padding: 18px;
+    }
+
+    .type-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .type-btn {
+      border: none;
+      background: transparent;
+      padding: 9px;
+      border-radius: 9px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--muted);
+      transition: 0.2s;
+    }
+
+    .type-btn.active.expense {
+      background: var(--card);
+      color: var(--expense);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .type-btn.active.income {
+      background: var(--card);
+      color: var(--income);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .amount-box {
+      display: flex;
+      align-items: center;
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+
+    .currency {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-left: 8px;
+    }
+
+    .amount-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--text);
+      background: transparent;
+    }
+
+    .categories {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .cat-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 12px;
+      padding: 10px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.82rem;
+      transition: 0.15s;
+    }
+
+    .cat-btn .icon {
+      font-size: 1.25rem;
+    }
+
+    .cat-btn.selected {
+      border-color: var(--primary);
+      background: #fff8eb;
+      font-weight: 700;
+    }
+
+    .note-input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    .note-input:focus {
+      border-color: var(--primary);
+    }
+
+    .submit-btn {
+      width: 100%;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 800;
+      padding: 13px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .submit-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    /* الجزء الثاني: الميزانية والرسم البياني */
+    .part-two {
+      border-top: 1px solid var(--border);
+      padding: 16px 18px;
+      background: #fcfcfd;
+    }
+
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .budget-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .budget-input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .small-btn {
+      border: none;
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .small-btn:hover {
+      background: #e5e7eb;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--income);
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .budget-status {
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .budget-status.alert {
+      color: var(--expense);
+      font-weight: 700;
+    }
+
+    .chart-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    canvas#expenseChart {
+      width: 120px;
+      height: 120px;
+      flex-shrink: 0;
+    }
+
+    .legend-list {
+      flex: 1;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.82rem;
+    }
+
+    .legend-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-left: 6px;
+    }
+
+    /* قائمة العمليات مع التصفية والحذف */
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      border-color: var(--primary);
+      background: #fff8eb;
+      color: var(--primary-dark);
+    }
+
+    .tx-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      gap: 10px;
+    }
+
+    .tx-meta small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.76rem;
+    }
+
+    .tx-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tx-amount.expense {
+      color: var(--expense);
+      font-weight: 700;
+    }
+
+    .tx-amount.income {
+      color: var(--income);
+      font-weight: 700;
+    }
+
+    .del-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.95rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .del-btn:hover {
+      background: #fee2e2;
+      color: var(--expense);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- الجزء الأول: الترويسة وملخص الشهر -->
+    <header class="header">
+      <div class="top-bar">
+        <div class="brand">
+          <span>🦈</span>
+          <span>鲨鱼记账</span>
+        </div>
+        <div class="badge" id="currentMonth">دفتر اليومية</div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <span>المصروفات</span>
+          <strong id="totalExpense">0.00</strong>
+        </div>
+        <div class="summary-item">
+          <span>الدخل</span>
+          <strong id="totalIncome">0.00</strong>
+        </div>
+        <div class="summary-item">
+          <span>الصافي</span>
+          <strong id="netBalance">0.00</strong>
+        </div>
+      </div>
+    </header>
+
+    <!-- الجزء الأول: التسجيل السريع -->
+    <section class="quick-add">
+      <div class="type-switch">
+        <button type="button" class="type-btn active expense" data-type="expense">مصروف</button>
+        <button type="button" class="type-btn income" data-type="income">دخل</button>
+      </div>
+
+      <div class="amount-box">
+        <span class="currency">¥</span>
+        <input type="number" id="amountInput" class="amount-input" placeholder="0.00" step="0.01" min="0" />
+      </div>
+
+      <div class="categories" id="categoriesGrid"></div>
+
+      <input type="text" id="noteInput" class="note-input" placeholder="ملاحظة سريعة (اختياري)..." />
+
+      <button type="button" id="saveBtn" class="submit-btn">حفظ العملية</button>
+    </section>
+
+    <!-- الجزء الثاني: الميزانية، الرسم البياني، وإدارة العمليات -->
+    <section class="part-two">
+      <!-- الميزانية الشهرية -->
+      <div class="section-card">
+        <div class="section-head">
+          <span class="section-title">ميزانية المصروفات الشهرية</span>
+          <span id="budgetPercent" style="font-size:0.82rem;font-weight:700;">0%</span>
+        </div>
+
+        <div class="budget-form">
+          <input type="number" id="budgetInput" class="budget-input" placeholder="حدد الميزانية (مثال: 3000)" min="0" step="10" />
+          <button type="button" id="saveBudgetBtn" class="small-btn">تحديث</button>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="budgetFill"></div>
+        </div>
+
+        <div class="budget-status" id="budgetStatus">
+          <span id="budgetRemaining">المتبقي: 0.00</span>
+          <span id="budgetCapText">الحد: غير محدد</span>
+        </div>
+      </div>
+
+      <!-- الرسم البياني للمصروفات -->
+      <div class="section-card">
+        <div class="section-head">
+          <span class="section-title">توزيع المصروفات حسب الفئة</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="expenseChart" width="120" height="120"></canvas>
+          <ul class="legend-list" id="chartLegend"></ul>
+        </div>
+      </div>
+
+      <!-- سجل العمليات وتصفيتها -->
+      <div class="section-card" style="margin-bottom:0;">
+        <div class="section-head">
+          <span class="section-title">سجل العمليات</span>
+          <div class="filter-pills">
+            <button type="button" class="pill-btn active" data-filter="all">الكل</button>
+            <button type="button" class="pill-btn" data-filter="expense">مصروف</button>
+            <button type="button" class="pill-btn" data-filter="income">دخل</button>
+          </div>
+        </div>
+        <ul class="tx-list" id="txList"></ul>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "shark_bookkeeping_full_v2";
+
+    const CATEGORIES = {
+      expense: [
+        { id: "food", name: "طعام", icon: "🍜", color: "#ef4444" },
+        { id: "transport", name: "مواصلات", icon: "🚇", color: "#f97316" },
+        { id: "shopping", name: "تسوق", icon: "🛍️", color: "#8b5cf6" },
+        { id: "daily", name: "يومي", icon: "🧻", color: "#06b6d4" }
+      ],
+      income: [
+        { id: "salary", name: "راتب", icon: "💼", color: "#10b981" },
+        { id: "bonus", name: "مكافأة", icon: "🎁", color: "#22c55e" },
+        { id: "invest", name: "عائد", icon: "📈", color: "#14b8a6" },
+        { id: "other", name: "أخرى", icon: "💰", color: "#84cc16" }
+      ]
+    };
+
+    let state = {
+      type: "expense",
+      category: "food",
+      filter: "all",
+      budget: 0,
+      transactions: []
+    };
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved) {
+          if (Array.isArray(saved.transactions)) state.transactions = saved.transactions;
+          if (typeof saved.budget === "number" && saved.budget >= 0) state.budget = saved.budget;
+        }
+      } catch (_) {}
+    }
+
+    function saveState() {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          budget: state.budget,
+          transactions: state.transactions
+        })
+      );
+    }
+
+    function renderCategories() {
+      const grid = document.getElementById("categoriesGrid");
+      const list = CATEGORIES[state.type];
+      if (!list.some((c) => c.id === state.category)) {
+        state.category = list[0].id;
+      }
+
+      grid.innerHTML = list
+        .map(
+          (cat) => `
+          <button type="button" class="cat-btn ${cat.id === state.category ? "selected" : ""}" data-cat="${cat.id}">
+            <span class="icon">${cat.icon}</span>
+            <span>${cat.name}</span>
+          </button>
+        `
+        )
+        .join("");
+
+      grid.querySelectorAll(".cat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.category = btn.dataset.cat;
+          renderCategories();
+        });
+      });
+    }
+
+    function renderBudget(expenseSum) {
+      const fillEl = document.getElementById("budgetFill");
+      const percentEl = document.getElementById("budgetPercent");
+      const remainingEl = document.getElementById("budgetRemaining");
+      const capTextEl = document.getElementById("budgetCapText");
+      const statusEl = document.getElementById("budgetStatus");
+      const inputEl = document.getElementById("budgetInput");
+
+      if (!inputEl.value && state.budget > 0) {
+        inputEl.value = state.budget;
+      }
+
+      if (state.budget <= 0) {
+        fillEl.style.width = "0%";
+        fillEl.style.backgroundColor = "var(--income)";
+        percentEl.textContent = "0%";
+        remainingEl.textContent = "المتبقي: غير محدد";
+        capTextEl.textContent = "الحد: غير محدد";
+        statusEl.classList.remove("alert");
+        return;
+      }
+
+      const ratio = (expenseSum / state.budget) * 100;
+      const clamped = Math.min(ratio, 100);
+      const remaining = state.budget - expenseSum;
+
+      fillEl.style.width = `${clamped}%`;
+      percentEl.textContent = `${ratio.toFixed(0)}%`;
+      capTextEl.textContent = `الحد: ¥${state.budget.toFixed(2)}`;
+
+      if (expenseSum > state.budget) {
+        fillEl.style.backgroundColor = "var(--expense)";
+        remainingEl.textContent = `تجاوزت الميزانية بـ ¥${Math.abs(remaining).toFixed(2)}!`;
+        statusEl.classList.add("alert");
+      } else if (ratio >= 80) {
+        fillEl.style.backgroundColor = "var(--warn)";
+        remainingEl.textContent = `تنبيه: متبقي ¥${remaining.toFixed(2)}`;
+        statusEl.classList.add("alert");
+      } else {
+        fillEl.style.backgroundColor = "var(--income)";
+        remainingEl.textContent = `المتبقي: ¥${remaining.toFixed(2)}`;
+        statusEl.classList.remove("alert");
+      }
+    }
+
+    function renderExpenseChart() {
+      const canvas = document.getElementById("expenseChart");
+      const ctx = canvas.getContext("2d");
+      const legendEl = document.getElementById("chartLegend");
+
+      const expCats = CATEGORIES.expense;
+      const totals = expCats.map((cat) => {
+        const sum = state.transactions
+          .filter((t) => t.type === "expense" && t.category === cat.id)
+          .reduce((acc, t) => acc + t.amount, 0);
+        return { ...cat, sum };
+      });
+
+      const totalExp = totals.reduce((acc, item) => acc + item.sum, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = 48;
+      const innerRadius = 26;
+
+      if (totalExp <= 0) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = "#e5e7eb";
+        ctx.lineWidth = radius - innerRadius;
+        ctx.stroke();
+
+        legendEl.innerHTML = `<li style="color:var(--muted);">لا توجد مصروفات لعرض الرسم البياني.</li>`;
+        return;
+      }
+
+      let startAngle = -Math.PI / 2;
+      totals.forEach((item) => {
+        if (item.sum <= 0) return;
+        const sliceAngle = (item.sum / totalExp) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, startAngle, startAngle + sliceAngle);
+        ctx.closePath();
+        ctx.fillStyle = item.color;
+        ctx.fill();
+        startAngle += sliceAngle;
+      });
+
+      // فتحة داخلية لجعل المخطط حلقياً (Donut)
+      ctx.beginPath();
+      ctx.arc(cx, cy, innerRadius, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+
+      legendEl.innerHTML = totals
+        .filter((item) => item.sum > 0)
+        .map((item) => {
+          const pct = ((item.sum / totalExp) * 100).toFixed(0);
+          return `
+            <li class="legend-item">
+              <span><span class="legend-dot" style="background:${item.color}"></span>${item.name} (${pct}%)</span>
+              <strong>¥${item.sum.toFixed(0)}</strong>
+            </li>
+          `;
+        })
+        .join("");
+    }
+
+    function renderTransactions() {
+      const txList = document.getElementById("txList");
+      const filtered = state.transactions.filter((t) =>
+        state.filter === "all" ? true : t.type === state.filter
+      );
+
+      if (!filtered.length) {
+        txList.innerHTML = `<li class="tx-item"><span class="tx-meta">لا توجد عمليات مطابقة للتصفية الحالية.</span></li>`;
+        return;
+      }
+
+      txList.innerHTML = filtered
+        .map((t) => {
+          const catList = CATEGORIES[t.type] || [];
+          const catObj = catList.find((c) => c.id === t.category) || { icon: "•", name: t.category };
+          const sign = t.type === "expense" ? "-" : "+";
+          return `
+            <li class="tx-item">
+              <div class="tx-meta">
+                <strong>${catObj.icon} ${catObj.name}</strong>
+                <small>${t.note ? `${t.note} • ` : ""}${t.date}</small>
+              </div>
+              <div class="tx-right">
+                <span class="tx-amount ${t.type}">${sign}${t.amount.toFixed(2)}</span>
+                <button type="button" class="del-btn" title="حذف" data-id="${t.id}">✕</button>
+              </div>
+            </li>
+          `;
+        })
+        .join("");
+
+      txList.querySelectorAll(".del-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.dataset.id);
+          state.transactions = state.transactions.filter((item) => item.id !== id);
+          saveState();
+          renderUI();
+        });
+      });
+    }
+
+    function renderUI() {
+      const expenseSum = state.transactions
+        .filter((t) => t.type === "expense")
+        .reduce((acc, t) => acc + t.amount, 0);
+
+      const incomeSum = state.transactions
+        .filter((t) => t.type === "income")
+        .reduce((acc, t) => acc + t.amount, 0);
+
+      const net = incomeSum - expenseSum;
+
+      document.getElementById("totalExpense").textContent = expenseSum.toFixed(2);
+      document.getElementById("totalIncome").textContent = incomeSum.toFixed(2);
+      document.getElementById("netBalance").textContent = net.toFixed(2);
+
+      renderBudget(expenseSum);
+      renderExpenseChart();
+      renderTransactions();
+    }
+
+    document.querySelectorAll(".type-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".type-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.type = btn.dataset.type;
+        renderCategories();
+      });
+    });
+
+    document.querySelectorAll(".pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.filter = btn.dataset.filter;
+        renderTransactions();
+      });
+    });
+
+    document.getElementById("saveBudgetBtn").addEventListener("click", () => {
+      const val = parseFloat(document.getElementById("budgetInput").value);
+      state.budget = isNaN(val) || val < 0 ? 0 : val;
+      saveState();
+      renderUI();
+    });
+
+    document.getElementById("saveBtn").addEventListener("click", () => {
+      const amountEl = document.getElementById("amountInput");
+      const noteEl = document.getElementById("noteInput");
+      const amount = parseFloat(amountEl.value);
+
+      if (isNaN(amount) || amount <= 0) {
+        amountEl.focus();
+        return;
+      }
+
+      const tx = {
+        id: Date.now(),
+        type: state.type,
+        category: state.category,
+        amount,
+        note: noteEl.value.trim(),
+        date: new Date().toLocaleDateString("ar-EG", { day: "numeric", month: "short" })
+      };
+
+      state.transactions.unshift(tx);
+      saveState();
+      renderUI();
+
+      amountEl.value = "";
+      noteEl.value = "";
+      amountEl.focus();
+    });
+
+    const now = new Date();
+    document.getElementById("currentMonth").textContent = now.toLocaleDateString("ar-EG", {
+      month: "long",
+      year: "numeric"
+    });
+
+    loadState();
+    renderCategories();
+    renderUI();
+  </script>
+</body>
+</html>
